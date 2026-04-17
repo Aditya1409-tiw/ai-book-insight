@@ -22,3 +22,13 @@
 
 3. Open frontend:
    frontend/index.html
+## Screenshots
+
+### Dashboard
+![Dashboard](frontend/screenshots/dashboard.png)
+
+### Search
+![Search](frontend/screenshots/search.png)
+
+### Result
+![Result](frontend/screenshots/result.png)
