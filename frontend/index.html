@@ -1,0 +1,140 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>AI Book Insight</title>
+  <style>
+    body {
+      font-family: Arial;
+      background: #f5f7fb;
+      margin: 0;
+    }
+
+    .container {
+      width: 80%;
+      margin: auto;
+      padding: 20px;
+    }
+
+    h1 {
+      color: #2c3e50;
+    }
+
+    .card {
+      background: white;
+      padding: 15px;
+      margin: 10px 0;
+      border-radius: 10px;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+    }
+
+    .btn {
+      background: #3498db;
+      color: white;
+      padding: 8px 15px;
+      border: none;
+      border-radius: 5px;
+      cursor: pointer;
+    }
+
+    .btn:hover {
+      background: #2980b9;
+    }
+
+    input {
+      padding: 8px;
+      width: 250px;
+      border-radius: 5px;
+      border: 1px solid #ccc;
+    }
+
+    .result {
+      margin-top: 15px;
+      padding: 10px;
+      background: #ecf0f1;
+      border-radius: 8px;
+    }
+  </style>
+</head>
+
+<body>
+
+<div class="container">
+
+  <h1>📚 AI Book Insight</h1>
+
+  <!-- 🔍 SEARCH BAR -->
+  <h2>Search Books</h2>
+  <input id="search" placeholder="Search by title..." onkeyup="searchBooks()">
+
+  <!-- 📖 BOOK LIST -->
+  <h2>Books</h2>
+  <div id="books"></div>
+
+  <!-- 🤖 ASK -->
+  <h2>Ask Question</h2>
+  <input id="q" placeholder="Ask something...">
+  <button class="btn" onclick="ask()">Ask</button>
+
+  <div id="res" class="result"></div>
+
+</div>
+
+<script>
+let allBooks = [];
+
+function loadBooks() {
+  fetch("http://127.0.0.1:8000/api/books/")
+    .then(res => res.json())
+    .then(data => {
+      allBooks = data;
+      displayBooks(data);
+    });
+}
+
+function displayBooks(books) {
+  document.getElementById("books").innerHTML =
+    books.map(b => `
+      <div class="card">
+        <b>${b.title}</b><br>
+        ${b.author}
+      </div>
+    `).join("");
+}
+
+function searchBooks() {
+  let q = document.getElementById("search").value.toLowerCase();
+
+  let filtered = allBooks.filter(b =>
+    b.title.toLowerCase().includes(q)
+  );
+
+  displayBooks(filtered);
+}
+
+function ask() {
+  document.getElementById("res").innerHTML = "⏳ Thinking...";
+
+  fetch("http://127.0.0.1:8000/api/ask/", {
+    method: "POST",
+    headers: {"Content-Type": "application/json"},
+    body: JSON.stringify({
+      question: document.getElementById("q").value
+    })
+  })
+  .then(res => res.json())
+   .then(data => {
+  document.getElementById("res").innerHTML = `
+    <b>${data.title}</b> by ${data.author}<br>
+    (${data.genre})<br><br>
+    ${data.summary}<br><br>
+    ⭐ Score: ${data.score}<br><br>
+    <a href="${data.url}" target="_blank">📖 View Book</a>
+  `;
+});
+}
+
+loadBooks();
+</script>
+
+</body>
+</html>
